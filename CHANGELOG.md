@@ -2,7 +2,7 @@
 
 Every release is listed here, newest first. Versions follow [semantic versioning](https://semver.org): until 1.0.0 a minor version can change the config.
 
-## Unreleased
+## 0.1.1
 
 - Slim drop in scripts with one network and house ads, attached to every release and on npm: `auto-ads.gpt.min.js`, `auto-ads.adsense.min.js`, `auto-ads.nitropay.min.js` and `auto-ads.server.min.js`.
 - The debug overlay loads next to whichever script you use.
