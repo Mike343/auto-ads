@@ -61,7 +61,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.test.json",
     "lint": "eslint .",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check",
+    "site": "node scripts/site.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

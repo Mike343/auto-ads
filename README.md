@@ -4,6 +4,8 @@
 
 Auto ads for any site. It reads the page the way a visitor sees it, finds the natural gaps between paragraphs, sections and cards, and puts ads in the best of them. You decide which ads can go where: per device, per size, per page, first screen or lower down. The ads themselves come from whatever you already use: Google Ad Manager, AdSense, NitroPay, any network that gives you a tag, your own ad server, or plain house ads.
 
+[See it on a demo page](https://mike343.github.io/auto-ads/), and add `?ad_debug=1` there to see how it picked the gaps.
+
 It started as the auto ads on [Hangar Addons](https://hangaraddons.com) and still places the ads there.
 
 No dependencies. The drop in script is about 16 KB gzipped with every provider in it, and you can build a smaller one with only the providers you use.
@@ -192,7 +194,7 @@ server({
 });
 ```
 
-`examples/server.mjs` is a small working ad server in this format. `npm run demo` starts it with a demo page on http://localhost:4310.
+`examples/server.mjs` is a small working ad server in this format. `npm run demo` starts it with the demo page on http://localhost:4310. The [online demo](https://mike343.github.io/auto-ads/) has no server behind it, so it answers through `mapRequest` in the browser with the same ads.
 
 ## Learning
 

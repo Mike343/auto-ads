@@ -20,34 +20,52 @@
       .card h3 { margin-top: 0; }
       section.band { margin-top: 2rem; }
       footer { margin-top: 3rem; text-align: center; }
+      .notice { background: #fef3c7; color: #78350f; padding: .5rem 1.5rem; text-align: center; font-size: .9rem; }
+      .notice a { color: inherit; font-weight: 600; }
       [data-auto-ads-label] { color: #64748b; }
     </style>
 
-    <script type="application/json" id="auto-ads-config">
-      {
-        "site": "demo",
-        "providers": {
-          "ours": { "type": "server", "endpoint": "/ads/decide", "userKey": true },
-          "house": {
-            "type": "house",
-            "ads": [
-              { "type": "html", "html": "<div style='font:600 16px system-ui;padding:24px;text-align:center;background:#e0f2fe;border-radius:6px'>Your ad here. This is a house ad.</div>" }
-            ]
-          }
-        },
-        "slots": [
-          { "name": "top", "position": "first", "sources": ["ours", "house"], "sizes": [[728, 90], [468, 60], [320, 100], [320, 50]], "label": "Advertisement" },
-          { "name": "inline-desktop", "position": "rest", "devices": ["desktop", "tablet"], "sources": ["ours", "house"], "sizes": [[728, 90], [336, 280], [300, 250]], "label": "Advertisement" },
-          { "name": "inline-mobile", "position": "rest", "devices": ["mobile"], "sources": ["ours", "house"], "sizes": [[336, 280], [300, 250], [320, 100]], "label": "Advertisement" }
-        ],
-        "learning": { "statsUrl": "/ads/stats", "eventsUrl": "/ads/events" }
-      }
+    <script>
+      window.autoAds = window.autoAds || [];
     </script>
-    <script async src="/dist/auto-ads.min.js"></script>
+    <script type="module">
+      import { bannerSvg, decide } from "./examples/demo-ads.js";
+
+      // On localhost the ads come from the example server (npm run demo). On GitHub Pages there's no server, so mapRequest answers each request in the browser
+      // with the same decisions, as a data address.
+      const local = ["localhost", "127.0.0.1"].includes(location.hostname) && !new URLSearchParams(location.search).has("static");
+      const svg = (campaign) => `data:image/svg+xml,${encodeURIComponent(bannerSvg(campaign))}`;
+      const ours = local
+        ? { type: "server", endpoint: "/ads/decide", userKey: true }
+        : { type: "server", endpoint: "data:", mapRequest: (request) => ({ url: `data:application/json,${encodeURIComponent(JSON.stringify(decide(request, { creative: svg })))}`, init: {} }) };
+      const sizes = {
+        top: [[728, 90], [468, 60], [320, 100], [320, 50]],
+        desktop: [[728, 90], [336, 280], [300, 250]],
+        mobile: [[336, 280], [300, 250], [320, 100]]
+      };
+
+      autoAds.push({
+        site: "demo",
+        providers: {
+          ours,
+          house: { type: "house", ads: [{ type: "html", html: "<div style='font:600 16px system-ui;padding:24px;text-align:center;background:#e0f2fe;border-radius:6px'>Your ad here. This is a house ad.</div>" }] }
+        },
+        slots: [
+          { name: "top", position: "first", sources: ["ours", "house"], sizes: sizes.top, label: "Advertisement" },
+          { name: "inline-desktop", position: "rest", devices: ["desktop", "tablet"], sources: ["ours", "house"], sizes: sizes.desktop, label: "Advertisement" },
+          { name: "inline-mobile", position: "rest", devices: ["mobile"], sources: ["ours", "house"], sizes: sizes.mobile, label: "Advertisement" }
+        ],
+        learning: local ? { statsUrl: "/ads/stats", eventsUrl: "/ads/events" } : undefined
+      });
+    </script>
+    <script async src="dist/auto-ads.min.js"></script>
   </head>
   <body>
+    <div class="notice">
+      This is the <a href="https://github.com/Mike343/auto-ads">auto-ads</a> demo and every ad on it is made up. <a href="?ad_debug=1">Show how the gaps were picked</a>
+    </div>
     <header>
-      <nav><a href="/">Home</a><a href="/?page=2">Guides</a><a href="/?page=3">News</a><a href="/?page=4">About</a></nav>
+      <nav><a href="./">Home</a><a href="?page=2">Guides</a><a href="?page=3">News</a><a href="?page=4">About</a></nav>
     </header>
 
     <main>
@@ -97,6 +115,6 @@
       </section>
     </main>
 
-    <footer><p>auto-ads demo page. Nothing here is a real ad.</p></footer>
+    <footer><p>auto-ads demo page. Nothing here is a real ad. <a href="https://github.com/Mike343/auto-ads">Get it on GitHub</a></p></footer>
   </body>
 </html>
