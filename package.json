@@ -1,0 +1,80 @@
+{
+  "name": "auto-ads",
+  "version": "0.1.0",
+  "description": "Finds the natural gaps in any page and places ads in them, with slots per device and size, any ad network, and your own ad server.",
+  "license": "MIT",
+  "author": "Michael Geise",
+  "homepage": "https://github.com/Mike343/auto-ads#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mike343/auto-ads.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mike343/auto-ads/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/standalone.js",
+    "./dist/debug/standalone.js",
+    "./dist/*.min.js"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./debug": {
+      "types": "./dist/debug/overlay.d.ts",
+      "default": "./dist/debug/overlay.js"
+    },
+    "./auto-ads.min.js": "./dist/auto-ads.min.js",
+    "./auto-ads.debug.min.js": "./dist/auto-ads.debug.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "ads",
+    "advertising",
+    "auto ads",
+    "ad placement",
+    "gpt",
+    "adsense",
+    "ad server"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "demo": "node examples/server.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.test.json",
+    "lint": "eslint .",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  },
+  "unpkg": "./dist/auto-ads.min.js",
+  "jsdelivr": "./dist/auto-ads.min.js",
+  "publishConfig": {
+    "access": "public"
+  }
+}

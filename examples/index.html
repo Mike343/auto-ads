@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>auto-ads demo</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.6; color: #1f2937; background: #f8fafc; }
+      body { margin: 0; }
+      header, footer { background: #0f172a; color: #e2e8f0; padding: 1rem 1.5rem; }
+      header nav { display: flex; gap: 1.25rem; max-width: 960px; margin: 0 auto; }
+      header a, footer a { color: inherit; text-decoration: none; }
+      main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+      .hero { padding: 2rem; border-radius: 12px; background: linear-gradient(135deg, #1e3a8a, #0f766e); color: #fff; }
+      .hero h1 { margin: 0 0 .5rem; font-size: 2rem; }
+      article { background: #fff; border-radius: 12px; padding: 1.5rem 2rem; margin-top: 2rem; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+      article img { width: 100%; height: 260px; object-fit: cover; border-radius: 8px; background: #cbd5e1; display: block; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+      .card { background: #fff; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+      .card h3 { margin-top: 0; }
+      section.band { margin-top: 2rem; }
+      footer { margin-top: 3rem; text-align: center; }
+      [data-auto-ads-label] { color: #64748b; }
+    </style>
+
+    <script type="application/json" id="auto-ads-config">
+      {
+        "site": "demo",
+        "providers": {
+          "ours": { "type": "server", "endpoint": "/ads/decide", "userKey": true },
+          "house": {
+            "type": "house",
+            "ads": [
+              { "type": "html", "html": "<div style='font:600 16px system-ui;padding:24px;text-align:center;background:#e0f2fe;border-radius:6px'>Your ad here. This is a house ad.</div>" }
+            ]
+          }
+        },
+        "slots": [
+          { "name": "top", "position": "first", "sources": ["ours", "house"], "sizes": [[728, 90], [468, 60], [320, 100], [320, 50]], "label": "Advertisement" },
+          { "name": "inline-desktop", "position": "rest", "devices": ["desktop", "tablet"], "sources": ["ours", "house"], "sizes": [[728, 90], [336, 280], [300, 250]], "label": "Advertisement" },
+          { "name": "inline-mobile", "position": "rest", "devices": ["mobile"], "sources": ["ours", "house"], "sizes": [[336, 280], [300, 250], [320, 100]], "label": "Advertisement" }
+        ],
+        "learning": { "statsUrl": "/ads/stats", "eventsUrl": "/ads/events" }
+      }
+    </script>
+    <script async src="/dist/auto-ads.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav><a href="/">Home</a><a href="/?page=2">Guides</a><a href="/?page=3">News</a><a href="/?page=4">About</a></nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1>Planning your first cross country flight</h1>
+        <p>Everything you need before you leave the pattern: the route, the weather, fuel and what to do when the plan changes.</p>
+      </div>
+
+      <article>
+        <h2>Start with the route</h2>
+        <p>Pick two airports you know you can land at, then draw the straight line between them. Look along it for airspace you'd rather stay out of, high ground and long stretches with nowhere to put down. Move the line until you're happy with all three. Most first trips end up a little longer than the straight line, and that's fine.</p>
+        <p>Break the route into legs of about 10 to 20 minutes, each ending at something you can't miss from the air: a lake, a town with a water tower, a highway crossing. Write the heading, distance and time for each leg on your kneeboard before you go, not in the air.</p>
+        <p>Check every airport on the way for a runway long enough for you, fuel, and the frequencies you'll need. Your alternate matters as much as your destination. If you wouldn't be happy landing there, pick another one.</p>
+        <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='260'%3E%3Crect width='100%25' height='100%25' fill='%2394a3b8'/%3E%3C/svg%3E" />
+        <h2>Read the weather twice</h2>
+        <p>Read the forecast the night before to see if the trip is even on, then again an hour before you leave. Look at the wind at the altitude you'll fly, not just on the ground, because it changes your times and fuel more than anything else on the plan.</p>
+        <p>Set your own limits before you look: the lowest ceiling, the least visibility and the strongest crosswind you'll accept. Deciding on the morning of the flight, with the plane fueled and your friends waiting, is how good pilots talk themselves into bad weather.</p>
+        <p>Look for what's changing. A forecast that gets better through the day is a lot friendlier than one that gets worse, even when the numbers at departure look the same.</p>
+        <h2>Fuel and the hour you keep</h2>
+        <p>Work out the fuel for every leg with the wind you expect, then add the reserve the rules ask for and a bit more of your own. Plan to land with at least an hour in the tanks. You'll almost never need it, and the one time you do, you'll be very glad it's there.</p>
+        <p>Check the fuel by looking, not just at the gauges. Gauges in light aircraft are known for being hopeful.</p>
+        <p>On the way, write down the time at each checkpoint and compare it with the plan. If you're slower than planned on the first two legs, the rest will be slow too. That's your early warning to change the plan while you still have lots of choices.</p>
+        <h2>When the plan changes</h2>
+        <p>Something will be different from the plan on every trip. Most of the time it's small: a heading a few degrees off, a checkpoint that's late. Fix it and carry on. When it's bigger, like weather closing in ahead or a strange noise from the engine, the answer is almost always to turn around or land at the nearest good airport.</p>
+        <p>Say it out loud when you change the plan. Telling ATC or even just yourself makes the decision real and stops you drifting back to the old plan a few minutes later.</p>
+        <p>Nobody gets marked down for landing early. The trips people remember for the wrong reasons are nearly always the ones where they kept going.</p>
+      </article>
+
+      <section class="band">
+        <h2>More guides</h2>
+        <div class="grid">
+          <div class="card"><h3>Radio calls</h3><p>What to say at an airport without a tower, and the order to say it in, so the other pilots always know where you are.</p></div>
+          <div class="card"><h3>Crosswind landings</h3><p>Wing low, opposite rudder, and why the last ten feet matter more than the rest of the approach put together.</p></div>
+          <div class="card"><h3>Night flying</h3><p>How the airport looks different in the dark, and what to check on the plane before the sun goes down.</p></div>
+          <div class="card"><h3>Mountain flying</h3><p>Wind over ridges, density altitude and how to cross a pass so you can always turn back.</p></div>
+          <div class="card"><h3>Engine failures</h3><p>Best glide, pick a field, then the checklist. Practice it until you don't have to think about the order.</p></div>
+          <div class="card"><h3>Flight reviews</h3><p>What an instructor wants to see, and how to get the most out of the hour you spend together.</p></div>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>From the forum</h2>
+        <article>
+          <p>"I flew my first solo cross country last week and the thing that surprised me most was how busy the first leg was. Once I was settled, it was the best two hours I've had in a plane." Members share their first trips every week, and the advice in those threads is some of the best on the site.</p>
+          <p>If you're planning yours, post the route and someone who has flown it will almost certainly have something useful to add about the airports, the airspace or the best place for lunch.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer><p>auto-ads demo page. Nothing here is a real ad.</p></footer>
+  </body>
+</html>
