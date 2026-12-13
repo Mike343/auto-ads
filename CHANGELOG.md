@@ -2,6 +2,11 @@
 
 Every release is listed here, newest first. Versions follow [semantic versioning](https://semver.org): until 1.0.0 a minor version can change the config.
 
+## Unreleased
+
+- Slim drop in scripts with one network and house ads, attached to every release and on npm: `auto-ads.gpt.min.js`, `auto-ads.adsense.min.js`, `auto-ads.nitropay.min.js` and `auto-ads.server.min.js`.
+- The debug overlay loads next to whichever script you use.
+
 ## 0.1.0
 
 The first release, taken out of the auto ads on [Hangar Addons](https://hangaraddons.com).

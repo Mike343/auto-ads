@@ -26,7 +26,7 @@ function debugLoader(): Promise<DebugOverlay> {
   return new Promise((resolve, reject) => {
     const debug = document.createElement("script");
 
-    debug.src = (script?.src ?? "").replace(/auto-ads(\.min)?\.js(\?.*)?$/, "auto-ads.debug.min.js");
+    debug.src = (script?.src ?? "").replace(/auto-ads(\.[a-z]+)?(\.min)?\.js(\?.*)?$/, "auto-ads.debug.min.js");
     debug.onload = () => (w.__autoAdsDebug ? resolve(w.__autoAdsDebug) : reject(new Error("auto-ads: debug overlay missing")));
     debug.onerror = reject;
     document.head.append(debug);

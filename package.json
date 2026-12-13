@@ -32,7 +32,8 @@
     },
     "./auto-ads.min.js": "./dist/auto-ads.min.js",
     "./auto-ads.debug.min.js": "./dist/auto-ads.debug.min.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./auto-ads.*.min.js": "./dist/auto-ads.*.min.js"
   },
   "files": [
     "dist",

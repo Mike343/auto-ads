@@ -5,45 +5,48 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-// Builds two things: dist/*.js and *.d.ts for bundlers (one file per module, so a bundle only takes what it uses), and the drop in scripts dist/auto-ads.min.js and
-// dist/auto-ads.debug.min.js for a plain <script> tag.
-// The drop in script carries every provider. To make a smaller one with only the ones you use: npm run build -- --providers=gpt,house
+// Builds dist/*.js and *.d.ts for bundlers (one file per module, so a bundle only takes what it uses), and the drop in scripts for a plain <script> tag:
+// dist/auto-ads.min.js with every provider, a slim one per network with only that network and house ads (dist/auto-ads.gpt.min.js and so on), and
+// dist/auto-ads.debug.min.js. To make the main script with only the providers you pick: npm run build -- --providers=gpt,house
 const root = fileURLToPath(new URL("..", import.meta.url));
 const watch = process.argv.includes("--watch");
-const PROVIDERS = { adsense: "adsense", gpt: "gpt", house: "house", nitropay: "nitropay", server: "server", tag: "tag" };
+const PROVIDERS = ["adsense", "gpt", "house", "nitropay", "server", "tag"];
+const SLIM = { gpt: ["gpt", "house"], adsense: ["adsense", "house"], nitropay: ["nitropay", "house"], server: ["server", "house"] };
 const only = process.argv.find((arg) => arg.startsWith("--providers="))?.slice("--providers=".length).split(",").filter(Boolean);
 
 for (const name of only ?? []) {
-  if (!PROVIDERS[name]) {
-    console.error(`Unknown provider ${name}. Pick from ${Object.keys(PROVIDERS).join(", ")}.`);
+  if (!PROVIDERS.includes(name)) {
+    console.error(`Unknown provider ${name}. Pick from ${PROVIDERS.join(", ")}.`);
     process.exit(1);
   }
 }
 
-// Swaps the list of built in providers for one with only the ones asked for.
-const pickProviders = {
+// Swaps the list of built in providers for one with only the ones given.
+const pickProviders = (names) => ({
   name: "pick-providers",
   setup(builder) {
     builder.onLoad({ filter: /providers[\\/]index\.ts$/ }, () => ({
       loader: "ts",
       resolveDir: fileURLToPath(new URL("../src/providers", import.meta.url)),
       contents: [
-        ...only.map((name) => `import { ${name} } from "./${PROVIDERS[name]}.js";`),
+        ...names.map((name) => `import { ${name} } from "./${name}.js";`),
         "export const builtInProviders = {",
-        ...only.map((name) => `  ${name}: (options: any) => ${name}(options),`),
+        ...names.map((name) => `  ${name}: (options: any) => ${name}(options),`),
         "};"
       ].join("\n")
     }));
   }
-};
+});
 const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const banner = `/*! auto-ads ${pkg.version} | MIT */`;
 
+const slim = watch || only ? [] : Object.entries(SLIM).map(([name, names]) => ({ name, names }));
 const scripts = [
-  { entryPoints: ["src/standalone.ts"], outfile: "dist/auto-ads.min.js" },
+  { entryPoints: ["src/standalone.ts"], outfile: "dist/auto-ads.min.js", names: only },
+  ...slim.map(({ name, names }) => ({ entryPoints: ["src/standalone.ts"], outfile: `dist/auto-ads.${name}.min.js`, names })),
   { entryPoints: ["src/debug/standalone.ts"], outfile: "dist/auto-ads.debug.min.js" }
-].map((entry) => ({
+].map(({ names, ...entry }) => ({
   ...entry,
   absWorkingDir: root,
   bundle: true,
@@ -54,7 +57,7 @@ const scripts = [
   banner: { js: banner },
   sourcemap: true,
   metafile: true,
-  plugins: only ? [pickProviders] : []
+  plugins: names ? [pickProviders(names)] : []
 }));
 
 if (watch) {

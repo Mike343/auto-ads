@@ -53,6 +53,18 @@ You can also point the script at a JSON file with `data-config="/ads.json"`, or 
 
 `@0.1` gets fixes but nothing that could break your config. The same file is on [unpkg](https://unpkg.com/auto-ads/dist/auto-ads.min.js) and attached to every [GitHub release](https://github.com/Mike343/auto-ads/releases), or you can host it yourself. Keep `auto-ads.debug.min.js` next to it if you do, since the debug overlay is loaded from the same folder.
 
+If you only use one network, a slim script with just that network and house ads is a little smaller:
+
+| Script | Providers | Gzipped |
+| --- | --- | --- |
+| `auto-ads.min.js` | all of them | 16.0 KB |
+| `auto-ads.gpt.min.js` | Google Ad Manager, house | 13.5 KB |
+| `auto-ads.adsense.min.js` | AdSense, house | 13.4 KB |
+| `auto-ads.nitropay.min.js` | NitroPay, house | 14.1 KB |
+| `auto-ads.server.min.js` | your ad server, house | 13.9 KB |
+
+They take the same config. A provider type that isn't in the script you load is left out with a warning in the console.
+
 Add `?ad_debug=1` to any page's address to see every gap it found and why each one did or didn't get an ad.
 
 ### From a bundler
@@ -234,7 +246,7 @@ npm install
 npm run check
 ```
 
-`npm run build` writes `dist/` for bundlers and the drop in scripts `dist/auto-ads.min.js` and `dist/auto-ads.debug.min.js` (the overlay, only loaded with `?ad_debug=1`). For a smaller drop in script with only the providers you use:
+`npm run build` writes `dist/` for bundlers, the drop in script `dist/auto-ads.min.js`, the slim scripts next to it and `dist/auto-ads.debug.min.js` (the overlay, only loaded with `?ad_debug=1`). For a main script with only the providers you pick:
 
 ```
 npm run build -- --providers=gpt,house
