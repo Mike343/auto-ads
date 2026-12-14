@@ -2,6 +2,12 @@
 
 Every release is listed here, newest first. Versions follow [semantic versioning](https://semver.org): until 1.0.0 a minor version can change the config.
 
+## Unreleased
+
+- The spot on the opening screen is placed and its ad asked for as soon as the script starts, instead of after the page settles. The rest of the spots still wait for the page to settle, and the first one counts toward their quota.
+- `fallbackAfterMs` is 3000 by default, down from 5000.
+- A page whose opening screen spot is placed early sends two `placed` events, one for that spot and one for the rest.
+
 ## 0.1.1
 
 - Slim drop in scripts with one network and house ads, attached to every release and on npm: `auto-ads.gpt.min.js`, `auto-ads.adsense.min.js`, `auto-ads.nitropay.min.js` and `auto-ads.server.min.js`.

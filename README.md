@@ -103,7 +103,7 @@ A slot says what can go in a spot. Each spot the page gets is given the first sl
 | `pages` | `{ "include": [...], "exclude": [...] }` path patterns. `*` stays in one part of the path, `**` crosses them, so `/blog/**` is the blog and everything in it. |
 | `maxPerPage` | The most spots this slot fills on one page. |
 | `reserve` | The room held on the first screen until the ad arrives. Defaults to the height of the first size that fits. |
-| `fallbackAfterMs` | How long a source gets once the spot is on the screen before the next one is asked. 5000 by default. |
+| `fallbackAfterMs` | How long a source gets once the spot is on the screen before the next one is asked. 3000 by default. |
 | `instantFallback` | On the first screen, show the last source at once. On by default. |
 | `refreshSeconds` | Ask for a new ad after this long in view. Never less than 30. Sources that don't allow refreshing (AdSense, NitroPay) are left alone. |
 | `label` | Text shown above the ad, like `Advertisement`. Style it with `[data-auto-ads-label]`. |
@@ -232,7 +232,7 @@ It sends small batches to `eventsUrl` as plain text JSON, `{ "site", "template",
 | `template` | from the path | What kind of page this is, for learning. `/blog/a-post` is `blog/*`. |
 | `breakpoints` | `{ tablet: 768, desktop: 1024 }` | Where each device starts. |
 | `rules` | see `src/core/rules.ts` | How many ads, how far apart, how much of the page. `cap` is a hard limit per page, `load` adds or takes ads from what the length asks for. |
-| `settle` | `{ quietMs: 300, longestMs: 2500 }` | How long the page has to stop changing before the gaps are read. |
+| `settle` | `{ quietMs: 300, longestMs: 2500 }` | How long the page has to stop changing before the gaps are read. The spot on the opening screen doesn't wait for this: it's placed and asked for as soon as the script starts. |
 | `nearMargin` | `800` | How close to the screen, in pixels, a spot is before its ad is asked for. |
 | `consent` | `none` | `tcf` waits for an IAB consent tool (a page without one is taken as not needing it), or pass a function that returns `true`, `false` or `{ granted, gdpr, tcString, gpp }`. Ad Manager and AdSense are asked for non personalized ads without consent. |
 | `spa` | `true` | Places ads again after client side navigation. |

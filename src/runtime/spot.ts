@@ -38,7 +38,7 @@ interface Source {
   generation: number;
 }
 
-export const DEFAULT_FALLBACK_MS = 5000;
+export const DEFAULT_FALLBACK_MS = 3000;
 
 // A held spot lets its room go when nothing has shown this long after the fallback had its turn.
 const HOLD_EXTRA_MS = 4000;

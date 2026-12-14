@@ -120,38 +120,22 @@ export function runPage(runtime: PageRuntime): () => void {
   const root = (config.root ? document.querySelector(config.root) : null) ?? document.body;
   const adSelector = `${AUTO_SELECTOR}, ${config.existingAds}`;
 
-  const place = async () => {
+  // Everything both passes share, worked out once: the learned numbers and consent have to be in before any spot is placed.
+  const setup = (async () => {
     const [learned, consentState] = await Promise.all([arms, consent]);
 
     if (cancelled) {
-      return;
+      return null;
     }
 
     const env: ProviderEnv = { page, consent: consentState, loadScript, emit };
     const rules = rulesFor(config, slots);
     const step = learning && learning.steps.length > 1 ? pickLoadStep(device, learning.steps, learned) : 0;
-    const explained: ExplainedGap[] | null = debugRequested(config) && runtime.loadDebug ? [] : null;
-    const minTop = window.scrollY;
-    const gaps = findGaps(root, { device, exclude: config.exclude, adSelector });
-    const chosen = pickGaps(gaps, {
-      viewport: window.innerHeight,
-      pageHeight: document.documentElement.scrollHeight,
-      rules,
-      load: step,
-      minTop,
-      existing: existingAdTops(root, adSelector),
-      arms: learned,
-      explain: explained ? (gap, verdict, score) => explained.push({ gap: gap as FoundGap, verdict, score }) : undefined
-    });
-    const placed = placeSpots(chosen, slots, { device, path, template, serial });
-
-    for (const name of used) {
-      providers.get(name)?.pageStart?.(env);
-    }
-
     const budgets = new Map<string, Budget>();
 
     for (const name of used) {
+      providers.get(name)?.pageStart?.(env);
+
       const max = providers.get(name)?.maxPerPage;
 
       if (max !== undefined && max > 0) {
@@ -166,7 +150,8 @@ export function runPage(runtime: PageRuntime): () => void {
       learning.countLoadView(reporter, page, armForLoad);
     }
 
-    emit({ type: "placed", spots: placed.map((spot) => spot.info), page });
+    stops.push(() => near.stop());
+    stops.push(() => used.forEach((name) => providers.get(name)?.pageEnd?.()));
 
     const context = {
       providers,
@@ -182,21 +167,58 @@ export function runPage(runtime: PageRuntime): () => void {
       }
     };
 
+    return { learned, rules, step, context };
+  })();
+
+  const state: PlaceState = { used: new Map(), count: 0 };
+
+  // One pass over the page. The first only places the spot on the opening screen, so its ad is asked for while the rest of the page is still loading. The second, once the
+  // page has settled, places the rest; the first spot is on the page by then and counts toward the quota like any other ad.
+  const place = async (firstScreenOnly: boolean) => {
+    const shared = await setup;
+
+    if (!shared || cancelled) {
+      return;
+    }
+
+    const { learned, rules, step, context } = shared;
+    const explained: ExplainedGap[] | null = !firstScreenOnly && debugRequested(config) && runtime.loadDebug ? [] : null;
+    const minTop = window.scrollY;
+    const gaps = findGaps(root, { device, exclude: config.exclude, adSelector });
+    const chosen = pickGaps(gaps, {
+      viewport: window.innerHeight,
+      pageHeight: document.documentElement.scrollHeight,
+      rules,
+      load: step,
+      minTop,
+      existing: existingAdTops(root, adSelector),
+      arms: learned,
+      explain: explained ? (gap, verdict, score) => explained.push({ gap: gap as FoundGap, verdict, score }) : undefined
+    });
+    const fold = window.scrollY + window.innerHeight;
+    const wanted = firstScreenOnly ? chosen.filter((gap) => gap.top < fold).slice(0, 1) : chosen;
+    const placed = placeSpots(wanted, slots, { device, path, template, serial }, state);
+
+    if (!firstScreenOnly || placed.length > 0) {
+      emit({ type: "placed", spots: placed.map((spot) => spot.info), page });
+    }
+
     placed.forEach((spot) => stops.push(mountSpot(context, spot)));
-    stops.push(() => near.stop());
-    stops.push(() => used.forEach((name) => providers.get(name)?.pageEnd?.()));
 
     if (explained && runtime.loadDebug) {
       runtime.loadDebug().then((draw) => {
         if (!cancelled) {
-          stops.push(draw({ explained, placed: placed.length, device, rules, step, minTop }));
+          stops.push(draw({ explained, placed: state.count, device, rules, step, minTop }));
         }
       }, () => {});
     }
   };
 
+  const fail = (error: unknown) => emit({ type: "error", error });
+  const first = place(true).catch(fail);
+
   const stopSettle = whenSettled(root, config.settle.quietMs, config.settle.longestMs, () => {
-    place().catch((error: unknown) => emit({ type: "error", error }));
+    first.then(() => place(false)).catch(fail);
   });
 
   return () => {
@@ -207,6 +229,12 @@ export function runPage(runtime: PageRuntime): () => void {
   };
 }
 
+// What the passes of one page view share, so slot limits and spot numbers carry on from one to the next.
+interface PlaceState {
+  used: Map<string, number>;
+  count: number;
+}
+
 interface PlaceContext {
   device: Device;
   path: string;
@@ -215,14 +243,15 @@ interface PlaceContext {
 }
 
 // Gives each chosen gap a slot and an empty box. A gap no slot takes, or whose box didn't land where it should, is skipped.
-function placeSpots(chosen: readonly FoundGap[], slots: readonly SlotConfig[], context: PlaceContext): PlacedSpot[] {
-  const used = new Map<string, number>();
+function placeSpots(chosen: readonly FoundGap[], slots: readonly SlotConfig[], context: PlaceContext, state: PlaceState): PlacedSpot[] {
+  const { used } = state;
+  const before = state.count;
   const placed: PlacedSpot[] = [];
   const fold = window.scrollY + window.innerHeight;
 
   chosen.forEach((gap, k) => {
     const firstScreen = gap.top < fold;
-    const slot = matchSlot(slots, { device: context.device, path: context.path, width: gap.width, firstScreen, index: k + 1 }, used);
+    const slot = matchSlot(slots, { device: context.device, path: context.path, width: gap.width, firstScreen, index: before + k + 1 }, used);
 
     if (!slot) {
       return;
@@ -254,8 +283,8 @@ function placeSpots(chosen: readonly FoundGap[], slots: readonly SlotConfig[], c
     }
 
     const info: SpotInfo = {
-      id: `auto-ads-${context.serial}-${placed.length + 1}`,
-      index: placed.length + 1,
+      id: `auto-ads-${context.serial}-${state.count + 1}`,
+      index: state.count + 1,
       slot: slot.name,
       device: context.device,
       template: context.template,
@@ -268,6 +297,7 @@ function placeSpots(chosen: readonly FoundGap[], slots: readonly SlotConfig[], c
 
     used.set(slot.name, (used.get(slot.name) ?? 0) + 1);
     host.dataset.autoAdsSlot = slot.name;
+    state.count++;
     placed.push({ gap, host, slot, info, firstScreen });
   });
 
