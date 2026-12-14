@@ -1,6 +1,6 @@
 {
   "name": "auto-ads",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Finds the natural gaps in any page and places ads in them, with slots per device and size, any ad network, and your own ad server.",
   "license": "MIT",
   "author": "Michael Geise",

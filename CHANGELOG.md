@@ -2,7 +2,7 @@
 
 Every release is listed here, newest first. Versions follow [semantic versioning](https://semver.org): until 1.0.0 a minor version can change the config.
 
-## Unreleased
+## 0.1.2
 
 - The spot on the opening screen is placed and its ad asked for as soon as the script starts, instead of after the page settles. The rest of the spots still wait for the page to settle, and the first one counts toward their quota.
 - `fallbackAfterMs` is 3000 by default, down from 5000.
