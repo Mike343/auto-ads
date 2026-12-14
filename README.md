@@ -6,7 +6,7 @@ Auto ads for any site. It reads the page the way a visitor sees it, finds the na
 
 [See it on a demo page](https://mike343.github.io/auto-ads/), and add `?ad_debug=1` there to see how it picked the gaps.
 
-It started as the auto ads on [Hangar Addons](https://hangaraddons.com) and still places the ads there.
+It started as the auto ads on [Hangar Addons](https://hangaraddons.com) and still places the ads there. This has had a positive effect on viewability and CTR.
 
 No dependencies. The drop in script is about 16 KB gzipped with every provider in it, and you can build a smaller one with only the providers you use.
 
